@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy— Cek Kesehatan Anak & Dewasa</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:    #FF4E6A;
+    --pink:   #FF8FAB;
+    --rose:   #FFB3C1;
+    --lime:   #A8E063;
+    --green:  #56C596;
+    --teal:   #2BBFA4;
+    --yellow: #FFD166;
+    --orange: #FF9A3C;
+    --purple: #C77DFF;
+    --blue:   #74B9FF;
+    --navy:   #3D5A80;
+    --cream:  #FFF8F0;
+    --white:  #FFFFFF;
+    --dark:   #3D2C2C;
+    --mid:    #7A5C5C;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #FFE0EC 0%, #FFF3E0 40%, #E0F7F0 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  /* Floating decorations */
+  .fruit-bg {
+    position: fixed;
+    font-size: 2rem;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatBg 8s ease-in-out infinite;
+  }
+  @keyframes floatBg {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-18px) rotate(10deg); }
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Header */
+  .mascot { font-size: 5rem; display: inline-block; animation: wiggle 2.5s ease-in-out infinite; line-height: 1; margin-bottom: .5rem; filter: drop-shadow(0 6px 14px rgba(255,78,106,.25)); }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-6deg) scale(1); }
+    50%      { transform: rotate(6deg) scale(1.08); }
+  }
+  h1 { font-family: 'Fredoka One', cursive; font-size: 2.4rem; color: var(--dark); line-height: 1.1; }
+  h1 span { color: var(--red); }
+  .subtitle { font-size: .9rem; color: var(--mid); font-weight: 700; margin-top: .4rem; margin-bottom: 2rem; }
+
+  /* Cards grid */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.5rem; }
+
+  .menu-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 1.8rem 1rem;
+    box-shadow: 0 8px 32px rgba(255,78,106,.12), 0 2px 8px rgba(0,0,0,.06);
+    border: 2px solid transparent;
+    text-decoration: none;
+    color: var(--dark);
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    animation: popIn .55s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .menu-card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 16px 48px rgba(255,78,106,.18);
+  }
+
+  /* Stunting card */
+  .card-stunting { border-color: rgba(255,200,210,.5); animation-delay: .1s; }
+  .card-stunting:hover { border-color: var(--pink); }
+  .card-stunting .card-icon-wrap { background: linear-gradient(135deg, #FFE0EC, #FFF3E0); }
+  .card-stunting .card-title { color: var(--red); }
+  .card-stunting .card-btn { background: linear-gradient(135deg, var(--red), var(--pink)); }
+
+  /* Stroke card */
+  .card-stroke { border-color: rgba(116,185,255,.4); animation-delay: .2s; }
+  .card-stroke:hover { border-color: var(--blue); }
+  .card-stroke .card-icon-wrap { background: linear-gradient(135deg, #E0EEFF, #EEF7FF); }
+  .card-stroke .card-title { color: var(--navy); }
+  .card-stroke .card-btn { background: linear-gradient(135deg, var(--navy), #5B8DD9); }
+
+  .card-icon-wrap {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    margin-bottom: .2rem;
+  }
+  .card-title { font-family: 'Fredoka One', cursive; font-size: 1.15rem; line-height: 1.2; }
+  .card-desc { font-size: .78rem; color: var(--mid); font-weight: 700; line-height: 1.4; }
+  .card-btn {
+    margin-top: .4rem;
+    padding: 7px 18px;
+    border-radius: 20px;
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: .9rem;
+    letter-spacing: .3px;
+    border: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.15);
+  }
+
+  @keyframes popIn {
+    0%   { opacity:0; transform:scale(.8) translateY(12px); }
+    100% { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .footer { font-size: .78rem; color: var(--mid); font-weight: 600; margin-top: 1rem; }
+
+  @media(max-width:380px) {
+    .cards { grid-template-columns: 1fr; }
+    h1 { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background emojis -->
+<div class="fruit-bg" style="top:8%;left:5%;animation-delay:0s">🍎</div>
+<div class="fruit-bg" style="top:15%;right:8%;animation-delay:1.5s">🫀</div>
+<div class="fruit-bg" style="top:50%;left:3%;animation-delay:3s">🍏</div>
+<div class="fruit-bg" style="top:65%;right:5%;animation-delay:2s">🧠</div>
+<div class="fruit-bg" style="bottom:12%;left:10%;animation-delay:0.8s">🍒</div>
+<div class="fruit-bg" style="bottom:20%;right:12%;animation-delay:2.5s">💊</div>
+
+<div class="page-wrap">
+  <div class="mascot">🏥</div>
+  <h1>Healthy<span>Kids</span> &amp; <span style="color:var(--navy)">Adults</span></h1>
+  <p class="subtitle">Pilih jenis pemeriksaan yang ingin kamu lakukan ✨</p>
+
+  <div class="cards">
+    <!-- Stunting -->
+    <a href="/stunting" class="menu-card card-stunting">
+      <div class="card-icon-wrap">🍼</div>
+      <div class="card-title">Cek Stunting Balita</div>
+      <div class="card-desc">Deteksi status gizi anak 0–36 bulan berdasarkan tinggi badan</div>
+      <div class="card-btn">Mulai Cek →</div>
+    </a>
+
+    <!-- Stroke -->
+    <a href="/stroke" class="menu-card card-stroke">
+      <div class="card-icon-wrap">🧠</div>
+      <div class="card-title">Cek Risiko Stroke</div>
+      <div class="card-desc">Prediksi risiko stroke berdasarkan data kesehatan dewasa</div>
+      <div class="card-btn">Mulai Cek →</div>
+    </a>
+  </div>
+
+  <p class="footer">🍓 Healthy — Untuk tujuan edukasi, bukan pengganti diagnosis medis 🍓</p>
+</div>
+
+</body>
+</html>

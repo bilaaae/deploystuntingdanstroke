@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fruity Baby — Cek Status Gizi Balita</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:#FF4E6A;--pink:#FF8FAB;--rose:#FFB3C1;--lime:#A8E063;
+    --green:#56C596;--teal:#2BBFA4;--yellow:#FFD166;--orange:#FF9A3C;
+    --purple:#C77DFF;--cream:#FFF8F0;--white:#FFFFFF;--dark:#3D2C2C;--mid:#7A5C5C;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#FFE0EC 0%,#FFF3E0 40%,#E0F7F0 100%);min-height:100vh;overflow-x:hidden;position:relative}
+  .fruit-bg{position:fixed;font-size:2rem;opacity:.12;pointer-events:none;z-index:0;animation:floatBg 8s ease-in-out infinite;user-select:none}
+  @keyframes floatBg{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-18px) rotate(10deg)}}
+  .page-wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:1.5rem 1rem 3rem}
+
+  /* Back link */
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:800;color:var(--mid);text-decoration:none;margin-bottom:1rem;padding:6px 14px;background:rgba(255,255,255,.7);border-radius:20px;border:1.5px solid var(--rose);transition:all .2s}
+  .back-link:hover{background:white;color:var(--red)}
+
+  .header{text-align:center;margin-bottom:1.5rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both}
+  .header-mascot{font-size:4.5rem;display:inline-block;animation:wiggle 2.5s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(255,78,106,.25));line-height:1;margin-bottom:.25rem}
+  @keyframes wiggle{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}}
+  .header h1{font-family:'Fredoka One',cursive;font-size:2.1rem;color:var(--dark);letter-spacing:.5px;line-height:1.1}
+  .header h1 span{color:var(--red)}
+  .header p{font-size:.88rem;color:var(--mid);margin-top:4px;font-weight:600}
+
+  .card{background:var(--white);border-radius:28px;padding:1.75rem 1.5rem;box-shadow:0 8px 40px rgba(255,78,106,.13),0 2px 8px rgba(0,0,0,.06);animation:popIn .55s .1s cubic-bezier(.34,1.56,.64,1) both;border:2px solid rgba(255,200,210,.4);position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,209,102,.25),transparent 70%);border-radius:50%;pointer-events:none}
+  .card::after{content:'';position:absolute;bottom:-30px;left:-30px;width:90px;height:90px;background:radial-gradient(circle,rgba(168,224,99,.22),transparent 70%);border-radius:50%;pointer-events:none}
+
+  .section-tag{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#FFECF0,#FFF3F3);border:1.5px solid var(--rose);border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:800;color:var(--red);letter-spacing:.5px;text-transform:uppercase;margin-bottom:1rem}
+  .field{margin-bottom:1.1rem}
+  .field label{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:800;color:var(--dark);margin-bottom:6px;letter-spacing:.2px}
+  .field input,.field select{width:100%;padding:11px 14px;border:2px solid #FFD6DF;border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;color:var(--dark);background:#FFF5F7;transition:border-color .2s,box-shadow .2s;outline:none;appearance:none;-webkit-appearance:none}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23FF4E6A' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+  .field input:focus,.field select:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,143,171,.18);background:#FFF0F4}
+  .field input.error-state{border-color:var(--red);background:#FFF0F0}
+  .hint{font-size:.75rem;color:#B08080;margin-top:4px;font-weight:600}
+  .err{font-size:.75rem;color:var(--red);margin-top:4px;font-weight:700;display:none}
+  .err.show{display:block;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .gender-pills{display:flex;gap:10px}
+  .gender-pill{flex:1;padding:10px 8px;border:2px solid #FFD6DF;border-radius:14px;background:#FFF5F7;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;color:#A07070;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .gender-pill:hover{border-color:var(--pink);color:var(--red)}
+  .gender-pill.active-lk{border-color:#74B9FF;background:#EEF7FF;color:#0057B8}
+  .gender-pill.active-pr{border-color:var(--pink);background:#FFF0F5;color:var(--red)}
+
+  .btn-wrap{margin-top:1.4rem}
+  .btn-predict{width:100%;padding:13px;border:none;border-radius:16px;font-family:'Fredoka One',cursive;font-size:1.2rem;color:white;background:linear-gradient(135deg,var(--red),var(--pink));box-shadow:0 6px 20px rgba(255,78,106,.4);cursor:pointer;transition:transform .18s,box-shadow .18s;letter-spacing:.3px}
+  .btn-predict:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,78,106,.5)}
+  .btn-predict:active{transform:translateY(0)}
+
+  /* Result panel */
+  .result-panel{display:none;margin-top:1.4rem;border-radius:24px;padding:1.5rem;border:2.5px solid;text-align:center;animation:popIn .45s cubic-bezier(.34,1.56,.64,1) both}
+  .result-panel.show{display:block}
+  .s-sangat-pendek{background:#FFF0EE;border-color:#FF8574}
+  .s-pendek{background:#FFF0F8;border-color:#E991C0}
+  .s-normal{background:#EDFDF5;border-color:#56C596}
+  .s-tinggi{background:#E8FDF7;border-color:#2BBFA4}
+  .res-fruit{font-size:3rem;margin-bottom:.3rem;animation:bounce .6s ease-in-out}
+  @keyframes bounce{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .res-status{font-family:'Fredoka One',cursive;font-size:1.7rem;letter-spacing:.3px}
+  .res-desc{font-size:.85rem;font-weight:700;margin-top:4px}
+  .star-row{display:flex;justify-content:center;gap:4px;margin:.8rem 0}
+  .star{font-size:1.4rem}
+  .star.off{opacity:.22}
+  .stat-grid{display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}
+  .stat-chip{background:rgba(255,255,255,.8);border-radius:12px;padding:.4rem .9rem;min-width:72px}
+  .stat-val{font-size:1rem;font-weight:900;color:var(--dark)}
+  .stat-key{font-size:.65rem;font-weight:700;color:var(--mid);text-transform:uppercase}
+  .divider{height:1px;background:rgba(0,0,0,.07);margin:.9rem 0}
+  .rec-head{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--dark);margin-bottom:.5rem}
+  .rec-list{list-style:none;text-align:left}
+  .rec-list li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;font-weight:700;color:var(--dark);padding:.35rem 0;border-bottom:1px solid rgba(0,0,0,.05)}
+  .rec-list li:last-child{border-bottom:none}
+  .bul{font-size:1rem;flex-shrink:0}
+
+  /* Error box */
+  .error-box{background:#FFF0EE;border:2px solid #FF8574;border-radius:16px;padding:1rem;color:#C0392B;font-weight:700;font-size:.85rem;margin-top:1rem;text-align:center}
+
+  /* Server result */
+  .server-result{background:#EDFDF5;border:2px solid #56C596;border-radius:16px;padding:1rem;margin-top:1rem;text-align:center}
+  .server-result .label{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#1A6B3A}
+
+  @keyframes popIn{0%{opacity:0;transform:scale(.8) translateY(12px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+
+  .footer{text-align:center;font-size:.75rem;color:var(--mid);font-weight:600;margin-top:2rem;padding-bottom:.5rem}
+
+  .confetti-piece{position:fixed;width:10px;height:10px;pointer-events:none;z-index:999}
+  @keyframes cffall{0%{transform:translateY(-12px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(540deg);opacity:0}}
+
+  /* ── Rekomendasi ── */
+  .rekom-wrap{margin-top:1.2rem;display:flex;flex-direction:column;gap:.85rem;animation:popIn .5s .15s cubic-bezier(.34,1.56,.64,1) both}
+  .rekom-title-row{display:flex;align-items:center;gap:8px;font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--dark);margin-bottom:.1rem}
+  .rekom-card{background:var(--white);border-radius:18px;border:1.5px solid rgba(0,0,0,.07);box-shadow:0 2px 14px rgba(255,78,106,.08);overflow:hidden}
+  .rekom-head{padding:10px 16px;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .rh-tips{background:#FFF3E0;color:#7C3500;border-bottom:1px solid rgba(255,154,60,.18)}
+  .rh-makan{background:#FFF8F0;color:#8B4513;border-bottom:1px solid rgba(255,154,60,.15)}
+  .rh-aksi{background:#EEF7FF;color:#1A3A5C;border-bottom:1px solid rgba(116,185,255,.2)}
+  .rh-ok{background:#EDFDF5;color:#0D4A2A;border-bottom:1px solid rgba(86,197,150,.2)}
+  .rekom-body{padding:12px 16px;display:flex;flex-direction:column;gap:7px}
+  .ri{display:flex;align-items:flex-start;gap:9px;font-size:.8rem;font-weight:700;color:var(--dark);line-height:1.5}
+  .ri .ico{font-size:.95rem;flex-shrink:0;margin-top:1px}
+  .r2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rcol-title{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+  .rcol-anjur .rcol-title{color:#0D6E35}
+  .rcol-hindari .rcol-title{color:var(--red)}
+  @media(max-width:380px){.r2col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="fruit-bg" style="top:8%;left:5%;animation-delay:0s">🍓</div>
+<div class="fruit-bg" style="top:20%;right:6%;animation-delay:1.5s">🍎</div>
+<div class="fruit-bg" style="top:55%;left:3%;animation-delay:3s">🍒</div>
+<div class="fruit-bg" style="top:70%;right:5%;animation-delay:2s">🍑</div>
+<div class="fruit-bg" style="bottom:10%;left:8%;animation-delay:.8s">🍏</div>
+<div class="fruit-bg" style="bottom:18%;right:10%;animation-delay:2.5s">🍍</div>
+
+<div class="page-wrap">
+  <a href="/" class="back-link">← Kembali ke Beranda</a>
+
+  <div class="header">
+    <div class="header-mascot">🍼</div>
+    <h1>Fruity <span>Baby</span></h1>
+    <p>Cek Status Gizi Balita (0–36 Bulan)</p>
+  </div>
+
+  <div class="card">
+    <div class="section-tag">📋 Data Balita</div>
+
+    <form action="/stunting/predict" method="POST">
+      <div class="field">
+        <label><span class="licon">📅</span> Umur Bayi (bulan)</label>
+        <input type="number" id="umur" name="umur" placeholder="0 – 36"
+               min="0" max="36" step="1"
+               value="{{ umur if umur is defined else '' }}">
+        <span class="hint">Masukkan umur dalam bulan (0 = baru lahir)</span>
+        <span class="err" id="err-umur">⚠️ Umur harus antara 0–36 bulan</span>
+      </div>
+
+      <div class="field">
+        <label><span class="licon">👶</span> Jenis Kelamin</label>
+        <input type="hidden" name="jenis_kelamin" id="hidden-jk">
+        <div class="gender-pills">
+          <button type="button" class="gender-pill {% if jk == 'laki-laki' %}active-lk{% endif %}"
+                  id="pill-lk" onclick="setGender('laki-laki')">
+            <span class="picon">🚀</span> Laki-laki
+          </button>
+          <button type="button" class="gender-pill {% if jk == 'perempuan' %}active-pr{% endif %}"
+                  id="pill-pr" onclick="setGender('perempuan')">
+            <span class="picon">🌸</span> Perempuan
+          </button>
+        </div>
+        <span class="err" id="err-jk">⚠️ Pilih jenis kelamin dulu ya!</span>
+      </div>
+
+      <div class="field">
+        <label><span class="licon">📏</span> Tinggi Badan (cm)</label>
+        <input type="number" id="tinggi" name="tinggi" placeholder="45 – 110"
+               min="45" max="110" step="0.1"
+               value="{{ tinggi if tinggi is defined else '' }}">
+        <span class="hint">Ukur saat berbaring (recumbent length)</span>
+        <span class="err" id="err-tinggi">⚠️ Tinggi harus antara 45–110 cm</span>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit" class="btn-predict" onclick="return validateForm()">
+          🔍 Cek Status Gizi
+        </button>
+      </div>
+    </form>
+
+    {% if error %}
+    <div class="error-box">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {% if prediction_text %}
+    <div class="server-result" id="server-result-box">
+      {% set pt = prediction_text | lower | replace(' ', '-') %}
+      {% if pt == 'sangat-pendek' %}
+        <div style="font-size:2.5rem">🍒</div>
+        <div class="label" style="color:#C0392B">Sangat Pendek</div>
+        <div style="font-size:.82rem;color:#7A5C5C;font-weight:700;margin-top:4px">Perlu penanganan segera!</div>
+      {% elif pt == 'pendek' %}
+        <div style="font-size:2.5rem">🍑</div>
+        <div class="label" style="color:#8E2C5E">Pendek</div>
+        <div style="font-size:.82rem;color:#7A5C5C;font-weight:700;margin-top:4px">Di bawah standar, perlu perhatian~</div>
+      {% elif pt == 'normal' %}
+        <div style="font-size:2.5rem">🍏</div>
+        <div class="label" style="color:#1A6B3A">Normal</div>
+        <div style="font-size:.82rem;color:#7A5C5C;font-weight:700;margin-top:4px">Tumbuh kembang baik, pertahankan!</div>
+      {% elif pt == 'tinggi' %}
+        <div style="font-size:2.5rem">🍍</div>
+        <div class="label" style="color:#0A5440">Tinggi</div>
+        <div style="font-size:.82rem;color:#7A5C5C;font-weight:700;margin-top:4px">Pertumbuhan di atas rata-rata! Yeay~</div>
+      {% endif %}
+    </div>
+
+    <!-- ── REKOMENDASI ── -->
+    {% set pt = prediction_text | lower | replace(' ', '-') %}
+    <div class="rekom-wrap">
+      <div class="rekom-title-row">📋 Saran & Rekomendasi</div>
+
+      {% if pt == 'sangat-pendek' %}
+      <!-- SANGAT PENDEK -->
+      <div class="rekom-card">
+        <div class="rekom-head rh-aksi">🚨 Tindakan Segera</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🏥</span><span><strong>Segera bawa ke dokter anak atau Puskesmas</strong> untuk evaluasi medis menyeluruh dan penanganan stunting.</span></div>
+          <div class="ri"><span class="ico">📋</span><span>Minta rujukan ke <strong>ahli gizi</strong> untuk program pemulihan gizi intensif.</span></div>
+          <div class="ri"><span class="ico">💉</span><span>Pastikan imunisasi dasar lengkap dan timbang berat badan setiap bulan di Posyandu.</span></div>
+          <div class="ri"><span class="ico">🩺</span><span>Dokter mungkin akan memeriksa kemungkinan penyakit penyerta (infeksi kronis, anemia, dll).</span></div>
+          <div class="ri"><span class="ico">☎️</span><span>Manfaatkan program <strong>PMT (Pemberian Makanan Tambahan)</strong> dari Puskesmas setempat.</span></div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-makan">🍽️ Nutrisi Prioritas</div>
+        <div class="rekom-body">
+          <div class="r2col">
+            <div class="rcol-anjur">
+              <div class="rcol-title">✅ Sangat Dianjurkan</div>
+              <div class="ri"><span class="ico">🥚</span><span>Telur rebus setiap hari (protein & kolin)</span></div>
+              <div class="ri"><span class="ico">🐟</span><span>Ikan, ayam, hati sapi (protein hewani)</span></div>
+              <div class="ri"><span class="ico">🥛</span><span>ASI / susu formula sesuai usia</span></div>
+              <div class="ri"><span class="ico">🥦</span><span>Sayuran hijau (zat besi & folat)</span></div>
+              <div class="ri"><span class="ico">🫘</span><span>Kacang-kacangan (zinc & protein)</span></div>
+            </div>
+            <div class="rcol-hindari">
+              <div class="rcol-title">❌ Dihindari</div>
+              <div class="ri"><span class="ico">🍭</span><span>Makanan & minuman manis (isi kalori kosong)</span></div>
+              <div class="ri"><span class="ico">🍟</span><span>Jajanan gorengan bergaram</span></div>
+              <div class="ri"><span class="ico">🧃</span><span>Minuman kemasan & soda</span></div>
+              <div class="ri"><span class="ico">🍜</span><span>Mi instan terlalu sering</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-tips">💡 Tips Pengasuhan</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🤱</span><span>Lanjutkan ASI eksklusif hingga 6 bulan, lanjut MPASI bergizi hingga 2 tahun.</span></div>
+          <div class="ri"><span class="ico">🛁</span><span>Jaga kebersihan — cuci tangan sebelum menyuapi untuk cegah infeksi.</span></div>
+          <div class="ri"><span class="ico">😴</span><span>Pastikan bayi tidur cukup — hormon pertumbuhan diproduksi saat tidur nyenyak.</span></div>
+          <div class="ri"><span class="ico">🌞</span><span>Jemur bayi di pagi hari (07.00–09.00) untuk vitamin D alami.</span></div>
+        </div>
+      </div>
+
+      {% elif pt == 'pendek' %}
+      <!-- PENDEK -->
+      <div class="rekom-card">
+        <div class="rekom-head rh-aksi">⚠️ Langkah yang Disarankan</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🏥</span><span>Konsultasikan ke dokter anak untuk memantau kurva pertumbuhan dan penyebab keterlambatan.</span></div>
+          <div class="ri"><span class="ico">📅</span><span>Rutin timbang dan ukur tinggi badan di Posyandu setiap bulan untuk pemantauan ketat.</span></div>
+          <div class="ri"><span class="ico">🧪</span><span>Pertimbangkan pemeriksaan kadar hemoglobin (cek anemia) dan vitamin D.</span></div>
+          <div class="ri"><span class="ico">🎯</span><span>Masih ada peluang kejar tumbuh (<em>catch-up growth</em>) dengan intervensi nutrisi yang tepat segera!</span></div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-makan">🍽️ Perkaya Nutrisi Harian</div>
+        <div class="rekom-body">
+          <div class="r2col">
+            <div class="rcol-anjur">
+              <div class="rcol-title">✅ Dianjurkan</div>
+              <div class="ri"><span class="ico">🥚</span><span>Telur & daging tanpa lemak setiap hari</span></div>
+              <div class="ri"><span class="ico">🐟</span><span>Ikan dan udang (omega-3 & yodium)</span></div>
+              <div class="ri"><span class="ico">🥛</span><span>Susu/yogurt (kalsium & protein)</span></div>
+              <div class="ri"><span class="ico">🍠</span><span>Umbi-umbian (energi & serat)</span></div>
+              <div class="ri"><span class="ico">🍊</span><span>Buah kaya vitamin C (bantu serap zat besi)</span></div>
+            </div>
+            <div class="rcol-hindari">
+              <div class="rcol-title">❌ Kurangi</div>
+              <div class="ri"><span class="ico">🍭</span><span>Camilan manis berkalori kosong</span></div>
+              <div class="ri"><span class="ico">🧃</span><span>Minuman manis kemasan</span></div>
+              <div class="ri"><span class="ico">🍟</span><span>Keripik & makanan ultra-proses</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-tips">💡 Tips Sehari-hari</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🍴</span><span>Beri makan <strong>5–6 kali sehari</strong> dalam porsi kecil agar kalori dan nutrisi tercukupi.</span></div>
+          <div class="ri"><span class="ico">🌞</span><span>Jemur bayi pagi hari untuk sintesis vitamin D — penting untuk pertumbuhan tulang.</span></div>
+          <div class="ri"><span class="ico">🎮</span><span>Stimulasi tumbuh kembang lewat bermain, sentuhan, dan interaksi aktif bersama orang tua.</span></div>
+          <div class="ri"><span class="ico">😴</span><span>Tidur siang dan malam yang cukup mendukung produksi hormon pertumbuhan (GH).</span></div>
+        </div>
+      </div>
+
+      {% elif pt == 'normal' %}
+      <!-- NORMAL -->
+      <div class="rekom-card">
+        <div class="rekom-head rh-ok">🎉 Pertahankan Tumbuh Kembang Baik!</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">📅</span><span>Tetap rutin kontrol pertumbuhan di Posyandu setiap bulan untuk pemantauan berkelanjutan.</span></div>
+          <div class="ri"><span class="ico">💉</span><span>Lengkapi imunisasi sesuai jadwal — mencegah penyakit yang bisa menghambat pertumbuhan.</span></div>
+          <div class="ri"><span class="ico">🎯</span><span>Pertahankan pola makan bergizi seimbang — jangan turun ke kategori pendek ya!</span></div>
+          <div class="ri"><span class="ico">📊</span><span>Catat perkembangan di buku KIA (Kesehatan Ibu & Anak) dan pantau grafiknya.</span></div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-makan">🍽️ Pertahankan Gizi Seimbang</div>
+        <div class="rekom-body">
+          <div class="r2col">
+            <div class="rcol-anjur">
+              <div class="rcol-title">✅ Teruskan</div>
+              <div class="ri"><span class="ico">🥚</span><span>Protein hewani: telur, ikan, daging, ayam</span></div>
+              <div class="ri"><span class="ico">🥦</span><span>Sayuran berwarna-warni setiap hari</span></div>
+              <div class="ri"><span class="ico">🍎</span><span>Buah segar sebagai camilan sehat</span></div>
+              <div class="ri"><span class="ico">🥛</span><span>Susu/ASI sesuai usia</span></div>
+              <div class="ri"><span class="ico">🌾</span><span>Karbohidrat kompleks (nasi, kentang, oat)</span></div>
+            </div>
+            <div class="rcol-hindari">
+              <div class="rcol-title">❌ Batasi</div>
+              <div class="ri"><span class="ico">🍭</span><span>Gula & makanan manis berlebihan</span></div>
+              <div class="ri"><span class="ico">🧂</span><span>Makanan asin & tinggi natrium</span></div>
+              <div class="ri"><span class="ico">🍟</span><span>Jajanan tidak bergizi</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-tips">💡 Tips Optimalkan Tumbuh Kembang</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🤱</span><span>Lanjutkan ASI sambil kenalkan MPASI kaya gizi mulai usia 6 bulan.</span></div>
+          <div class="ri"><span class="ico">🌞</span><span>Jemur 10–15 menit pagi hari untuk vitamin D dan pertumbuhan tulang optimal.</span></div>
+          <div class="ri"><span class="ico">🎮</span><span>Stimulasi motorik lewat bermain aktif — mendukung pertumbuhan fisik dan kognitif.</span></div>
+          <div class="ri"><span class="ico">😴</span><span>Tidur cukup 14–17 jam/hari (bayi) atau 11–14 jam (balita) untuk hormon pertumbuhan.</span></div>
+          <div class="ri"><span class="ico">🫶</span><span>Lingkungan penuh kasih sayang dan stimulasi positif mendukung tumbuh kembang optimal.</span></div>
+        </div>
+      </div>
+
+      {% elif pt == 'tinggi' %}
+      <!-- TINGGI -->
+      <div class="rekom-card">
+        <div class="rekom-head rh-ok">🌟 Pertumbuhan di Atas Rata-rata!</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🏥</span><span>Konsultasikan ke dokter anak untuk memastikan pertumbuhan proporsional (tinggi sesuai berat badan).</span></div>
+          <div class="ri"><span class="ico">📊</span><span>Pantau berat badan agar tetap proporsional — anak tinggi perlu asupan kalori yang sesuai.</span></div>
+          <div class="ri"><span class="ico">🦴</span><span>Pastikan asupan <strong>kalsium dan vitamin D</strong> cukup untuk mendukung kepadatan tulang.</span></div>
+          <div class="ri"><span class="ico">📋</span><span>Catat tren pertumbuhan di KIA — pertumbuhan sangat cepat terkadang perlu evaluasi hormonal.</span></div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-makan">🍽️ Nutrisi untuk Pertumbuhan Proporsional</div>
+        <div class="rekom-body">
+          <div class="r2col">
+            <div class="rcol-anjur">
+              <div class="rcol-title">✅ Dianjurkan</div>
+              <div class="ri"><span class="ico">🥛</span><span>Susu & produk susu (kalsium tulang)</span></div>
+              <div class="ri"><span class="ico">🐟</span><span>Ikan & telur (protein berkualitas)</span></div>
+              <div class="ri"><span class="ico">🥦</span><span>Sayuran hijau (magnesium & fosfor)</span></div>
+              <div class="ri"><span class="ico">🍎</span><span>Buah segar kaya vitamin</span></div>
+              <div class="ri"><span class="ico">🌾</span><span>Biji-bijian utuh (energi stabil)</span></div>
+            </div>
+            <div class="rcol-hindari">
+              <div class="rcol-title">❌ Batasi</div>
+              <div class="ri"><span class="ico">🍭</span><span>Gula & camilan manis berlebihan</span></div>
+              <div class="ri"><span class="ico">🍔</span><span>Makanan cepat saji tinggi lemak</span></div>
+              <div class="ri"><span class="ico">🧃</span><span>Minuman kemasan tinggi gula</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rekom-card">
+        <div class="rekom-head rh-tips">💡 Tips Pengasuhan</div>
+        <div class="rekom-body">
+          <div class="ri"><span class="ico">🌞</span><span>Tetap jemur pagi hari untuk sintesis vitamin D — penting meski anak sudah tinggi.</span></div>
+          <div class="ri"><span class="ico">🏃</span><span>Dorong aktivitas fisik yang menyenangkan untuk keseimbangan otot dan tulang.</span></div>
+          <div class="ri"><span class="ico">😴</span><span>Tidur cukup sangat penting agar proporsi tubuh berkembang sehat dan seimbang.</span></div>
+          <div class="ri"><span class="ico">🤗</span><span>Apresiasi tumbuh kembang si kecil dan terus pantau dengan semangat!</span></div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+    <!-- ── END REKOMENDASI ── -->
+    {% endif %}
+  </div>
+
+  <div class="footer">🍓 Fruity Baby v1.0 — Referensi WHO Child Growth Standards 🍓</div>
+</div>
+
+<script>
+var selectedGender = "{{ jk if jk is defined else '' }}";
+if (selectedGender) {
+  document.getElementById('hidden-jk').value = selectedGender;
+}
+
+function setGender(g) {
+  selectedGender = g;
+  document.getElementById('hidden-jk').value = g;
+  var lk = document.getElementById('pill-lk');
+  var pr = document.getElementById('pill-pr');
+  lk.className = 'gender-pill' + (g === 'laki-laki' ? ' active-lk' : '');
+  pr.className = 'gender-pill' + (g === 'perempuan' ? ' active-pr' : '');
+  document.getElementById('err-jk').classList.remove('show');
+}
+
+function validateForm() {
+  var umur   = parseInt(document.getElementById('umur').value);
+  var tinggi = parseFloat(document.getElementById('tinggi').value);
+  var valid  = true;
+
+  document.getElementById('err-umur').classList.remove('show');
+  document.getElementById('err-tinggi').classList.remove('show');
+  document.getElementById('err-jk').classList.remove('show');
+  document.getElementById('umur').classList.remove('error-state');
+  document.getElementById('tinggi').classList.remove('error-state');
+
+  if (isNaN(umur) || umur < 0 || umur > 36) {
+    document.getElementById('err-umur').classList.add('show');
+    document.getElementById('umur').classList.add('error-state');
+    valid = false;
+  }
+  if (!selectedGender) {
+    document.getElementById('err-jk').classList.add('show');
+    valid = false;
+  }
+  if (isNaN(tinggi) || tinggi < 45 || tinggi > 110) {
+    document.getElementById('err-tinggi').classList.add('show');
+    document.getElementById('tinggi').classList.add('error-state');
+    valid = false;
+  }
+  return valid;
+}
+
+// Scroll to result if present
+window.addEventListener('DOMContentLoaded', function() {
+  var box = document.getElementById('server-result-box');
+  if (box) { setTimeout(function(){ box.scrollIntoView({behavior:'smooth',block:'nearest'}); }, 200); }
+});
+</script>
+</body>
+</html>
